@@ -190,198 +190,185 @@ export const CardiacConductionModel: React.FC<CardiacConductionModelProps> = ({
   return (
     <div className={`heart-model-card ${compact ? 'compact' : ''}`}>
       <svg
-        viewBox="0 0 280 235"
-        width={compact ? 210 : 250}
-        height={compact ? 176 : 210}
+        viewBox="0 0 320 278"
+        width={compact ? 230 : 275}
+        height={compact ? 200 : 239}
         className="conduction-svg"
         role="img"
         aria-label={caption.title}
       >
-        {/* Pericardial Sac (highlighted in Pericarditis) */}
+        <defs>
+          <linearGradient id="ekg-cond-myo" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor={repolActive || conditionId === 'long_qt' ? '#7E22CE' : plateauActive ? '#0369A1' : '#B91C1C'} />
+            <stop offset="60%" stopColor={repolActive || conditionId === 'long_qt' ? '#6B21A8' : plateauActive ? '#075985' : '#991B1B'} />
+            <stop offset="100%" stopColor={repolActive || conditionId === 'long_qt' ? '#4C1D95' : plateauActive ? '#0C4A6E' : '#7F1D1D'} />
+          </linearGradient>
+          <linearGradient id="ekg-cond-aorta" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#EF4444" />
+            <stop offset="100%" stopColor="#991B1B" />
+          </linearGradient>
+          <linearGradient id="ekg-cond-vein" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#3B82F6" />
+            <stop offset="100%" stopColor="#1E3A8A" />
+          </linearGradient>
+          <radialGradient id="ekg-cond-lumen-oxy" cx="50%" cy="45%" r="65%">
+            <stop offset="0%" stopColor="#FECACA" />
+            <stop offset="70%" stopColor="#DC2626" />
+            <stop offset="100%" stopColor="#7F1D1D" />
+          </radialGradient>
+          <radialGradient id="ekg-cond-lumen-deoxy" cx="50%" cy="45%" r="65%">
+            <stop offset="0%" stopColor="#BFDBFE" />
+            <stop offset="70%" stopColor="#2563EB" />
+            <stop offset="100%" stopColor="#1E3A8A" />
+          </radialGradient>
+        </defs>
+
+        {/* Pericardial Sac (inflamed in Pericarditis) */}
         <path
-          d="M 118 28 C 60 32, 34 86, 52 142 C 70 194, 134 222, 184 206 C 228 192, 242 132, 214 78 C 194 38, 154 26, 118 28 Z"
-          fill={isPericarditis ? 'rgba(220, 38, 38, 0.14)' : 'none'}
+          d="M 110 72 C 72 76, 48 118, 56 168 C 64 218, 124 256, 198 264 C 242 268, 266 238, 268 192 C 270 144, 250 96, 214 78 C 184 64, 140 68, 110 72 Z"
+          fill={isPericarditis ? 'rgba(239, 68, 68, 0.22)' : 'none'}
           stroke={isPericarditis ? '#EF4444' : 'var(--svg-ring, #CBD5E1)'}
-          strokeWidth={isPericarditis ? 4.5 : 1.5}
+          strokeWidth={isPericarditis ? 4.5 : 1.4}
           strokeDasharray={isPericarditis ? undefined : '4 4'}
         />
 
-        {/* Heart Outer Wall (thickened LV in LVH) */}
+        {/* Superior Vena Cava & Pulmonary Veins */}
+        <path d="M 86 24 L 86 96 L 103 96 L 103 24 Z" fill="url(#ekg-cond-vein)" opacity="0.92" />
+        <path d="M 232 82 L 254 74 M 232 96 L 256 94" stroke="#DC2626" strokeWidth="6" strokeLinecap="round" opacity="0.88" />
+
+        {/* Aortic Arch + Supra-Aortic Branches */}
+        <path d="M 148 26 L 151 12 M 162 22 L 164 8 M 176 26 L 180 12" stroke="url(#ekg-cond-aorta)" strokeWidth="6.2" strokeLinecap="round" />
+        <path d="M 158 122 L 158 70 C 158 36, 192 32, 198 64 L 198 92" fill="none" stroke="url(#ekg-cond-aorta)" strokeWidth="19" strokeLinecap="round" />
+
+        {/* Pulmonary Trunk */}
+        <path d="M 122 128 C 122 90, 134 62, 174 58 L 202 56" fill="none" stroke="url(#ekg-cond-vein)" strokeWidth="13" strokeLinecap="round" />
+        <path d="M 128 74 L 98 68" stroke="url(#ekg-cond-vein)" strokeWidth="9.5" strokeLinecap="round" />
+
+        {/* Outer Anatomical Heart Myocardium (thickened LV edge in LVH) */}
         <path
-          d="M 116 40 C 72 44, 50 88, 64 138 C 78 182, 134 208, 178 194 C 216 182, 224 130, 200 84 C 182 50, 146 38, 116 40 Z"
-          fill={
-            repolActive || conditionId === 'long_qt'
-              ? 'rgba(139, 92, 246, 0.16)'
-              : plateauActive
-                ? 'rgba(14, 165, 233, 0.14)'
-                : 'rgba(239, 68, 68, 0.12)'
-          }
-          stroke={isLvh ? '#B91C1C' : '#F87171'}
-          strokeWidth={isLvh ? 7 : 2.5}
+          d="M 114 82 C 80 86, 60 120, 66 164 C 72 208, 126 248, 192 256 C 232 260, 256 234, 258 194 C 260 152, 244 108, 218 86 C 194 68, 146 76, 114 82 Z"
+          fill="url(#ekg-cond-myo)"
+          stroke={isLvh ? '#F87171' : '#450A0A'}
+          strokeWidth={isLvh ? 5.5 : 1.8}
         />
 
-        {/* Chambers (RA, LA, RV, LV) */}
         {/* Right Atrium */}
-        <ellipse
-          cx="98"
-          cy="78"
-          rx="26"
-          ry="22"
-          fill={atriaActive ? 'rgba(245, 158, 11, 0.34)' : 'rgba(255, 255, 255, 0.25)'}
-          stroke="#94A3B8"
+        <path
+          d="M 82 94 C 70 104, 72 130, 94 134 C 114 138, 126 128, 126 108 C 126 92, 100 86, 82 94 Z"
+          fill={atriaActive ? 'rgba(245, 158, 11, 0.72)' : 'url(#ekg-cond-lumen-deoxy)'}
+          stroke="#1E3A8A"
           strokeWidth="1.2"
+          opacity="0.95"
         />
         {/* Left Atrium */}
-        <ellipse
-          cx="166"
-          cy="76"
-          rx="26"
-          ry="20"
-          fill={atriaActive ? 'rgba(245, 158, 11, 0.34)' : 'rgba(255, 255, 255, 0.25)'}
-          stroke="#94A3B8"
+        <path
+          d="M 176 84 C 166 92, 168 118, 188 124 C 210 128, 228 116, 226 98 C 224 80, 194 74, 176 84 Z"
+          fill={atriaActive ? 'rgba(245, 158, 11, 0.72)' : 'url(#ekg-cond-lumen-oxy)'}
+          stroke="#7F1D1D"
           strokeWidth="1.2"
+          opacity="0.95"
         />
+
         {/* Right Ventricle */}
         <path
-          d="M 76 108 C 76 146, 108 178, 132 182 L 132 106 Z"
-          fill={
-            ventActive
-              ? 'rgba(37, 99, 235, 0.25)'
-              : conditionId === 'hyperkalemia'
-                ? 'rgba(168, 85, 247, 0.24)'
-                : 'rgba(255, 255, 255, 0.18)'
-          }
-          stroke="#94A3B8"
+          d="M 98 138 C 82 158, 86 198, 124 222 C 142 234, 156 226, 154 198 C 152 170, 148 142, 140 132 C 128 122, 108 124, 98 138 Z"
+          fill={ventActive ? 'rgba(59, 130, 246, 0.85)' : conditionId === 'hyperkalemia' ? 'rgba(168, 85, 247, 0.55)' : 'url(#ekg-cond-lumen-deoxy)'}
+          stroke="#1E3A8A"
           strokeWidth="1.2"
+          opacity="0.92"
         />
         {/* Left Ventricle */}
         <path
-          d="M 142 106 L 142 184 C 174 184, 198 152, 192 106 Z"
+          d="M 168 138 C 162 162, 166 206, 192 232 C 208 244, 226 232, 232 200 C 238 170, 228 136, 214 128 C 200 120, 176 124, 168 138 Z"
           fill={
             ventActive
-              ? 'rgba(37, 99, 235, 0.28)'
+              ? 'rgba(59, 130, 246, 0.82)'
               : isNstemi
-                ? 'rgba(245, 158, 11, 0.26)'
+                ? 'rgba(245, 158, 11, 0.72)'
                 : conditionId === 'hyperkalemia'
-                  ? 'rgba(168, 85, 247, 0.26)'
-                  : 'rgba(255, 255, 255, 0.18)'
+                  ? 'rgba(168, 85, 247, 0.6)'
+                  : 'url(#ekg-cond-lumen-oxy)'
           }
-          stroke={isNstemi ? '#D97706' : '#94A3B8'}
-          strokeWidth={isNstemi ? 3 : 1.2}
+          stroke={isNstemi ? '#FBBF24' : '#7F1D1D'}
+          strokeWidth={isNstemi ? 3.5 : 1.4}
+          opacity="0.96"
         />
-
-        {/* Interventricular Septum */}
-        <line x1="137" y1="104" x2="137" y2="184" stroke="#E11D48" strokeWidth="5" strokeLinecap="round" opacity="0.35" />
 
         {/* STEMI Infarct Territory Zones */}
         {conditionId === 'stemi_inferior' && (
-          <path
-            d="M 98 178 C 122 198, 160 202, 184 186"
-            fill="none"
-            stroke="#DC2626"
-            strokeWidth="14"
-            strokeLinecap="round"
-            opacity="0.72"
-          />
+          <path d="M 118 228 C 148 248, 196 254, 226 234" fill="none" stroke="#EF4444" strokeWidth="14" strokeLinecap="round" opacity="0.82" />
         )}
         {conditionId === 'stemi_anterior' && (
-          <ellipse cx="144" cy="144" rx="22" ry="26" fill="rgba(220, 38, 38, 0.55)" stroke="#DC2626" strokeWidth="2.5" />
+          <ellipse cx="164" cy="180" rx="22" ry="28" fill="rgba(239, 68, 68, 0.65)" stroke="#FCA5A5" strokeWidth="2.5" />
         )}
         {conditionId === 'stemi_lateral' && (
-          <path
-            d="M 190 108 C 204 128, 202 162, 182 180"
-            fill="none"
-            stroke="#DC2626"
-            strokeWidth="13"
-            strokeLinecap="round"
-            opacity="0.72"
-          />
+          <path d="M 244 134 C 258 160, 254 204, 230 228" fill="none" stroke="#EF4444" strokeWidth="13" strokeLinecap="round" opacity="0.82" />
         )}
 
         {/* Internodal Atrial Tracts */}
-        <path
-          d="M 86 64 Q 106 72 132 98"
-          fill="none"
-          stroke={atriaActive ? '#F59E0B' : '#94A3B8'}
-          strokeWidth={atriaActive ? 3 : 1.8}
-          strokeDasharray="3 2"
-        />
-        <path
-          d="M 86 64 Q 130 58 168 72"
-          fill="none"
-          stroke={atriaActive ? '#F59E0B' : '#94A3B8'}
-          strokeWidth={atriaActive ? 3 : 1.6}
-          strokeDasharray="3 2"
-        />
+        <path d="M 88 94 Q 112 100, 146 122" fill="none" stroke={atriaActive ? '#FBBF24' : '#FCD34D'} strokeWidth={atriaActive ? 3.2 : 2} strokeDasharray="3 2" />
+        <path d="M 88 94 Q 140 80, 192 94" fill="none" stroke={atriaActive ? '#FBBF24' : '#FCD34D'} strokeWidth={atriaActive ? 3 : 1.8} strokeDasharray="3 2" />
 
         {/* AFib Chaotic Wavelets */}
         {isAfib && (
-          <g stroke="#F59E0B" strokeWidth="2" fill="none">
-            <path d="M 82 72 Q 94 60 104 75 T 92 88" />
-            <path d="M 152 70 Q 166 58 176 74 T 160 86" />
-            <path d="M 102 64 Q 124 82 146 66" strokeDasharray="3 3" />
+          <g stroke="#FDE047" strokeWidth="2" fill="none">
+            <path d="M 84 104 Q 96 92, 108 108 T 94 122" />
+            <path d="M 182 96 Q 196 84, 208 100 T 192 114" />
+            <path d="M 114 92 Q 146 112, 174 92" strokeDasharray="3 3" />
           </g>
         )}
 
         {/* AFlutter Macro-Reentry Loop */}
         {isAflutter && (
           <g>
-            <circle cx="98" cy="78" r="16" fill="none" stroke="#EA580C" strokeWidth="3" strokeDasharray="6 3" />
-            <polygon points="113,75 119,82 109,83" fill="#EA580C" />
+            <circle cx="102" cy="112" r="14" fill="none" stroke="#FDBA74" strokeWidth="3" strokeDasharray="6 3" />
+            <polygon points="115,109 121,116 111,117" fill="#FDBA74" />
           </g>
         )}
 
         {/* Bundle of Kent (WPW Accessory Pathway) */}
         {isWpw && (
           <g>
-            <path d="M 184 86 Q 204 102 188 122" fill="none" stroke="#10B981" strokeWidth="4" />
-            <text x="206" y="106" fontSize="8.5" fontWeight="800" fill="#10B981">
+            <path d="M 222 112 Q 246 128, 228 148" fill="none" stroke="#34D399" strokeWidth="4.2" />
+            <text x="242" y="132" fontSize="8.5" fontWeight="800" fill="#6EE7B7">
               Kent
             </text>
           </g>
         )}
 
-        {/* Bundle of His & Bundle Branches */}
-        <line
-          x1="134"
-          y1="100"
-          x2="137"
-          y2="116"
-          stroke={ventActive ? '#2563EB' : '#F59E0B'}
-          strokeWidth="3.2"
-          strokeLinecap="round"
-        />
+        {/* Bundle of His & Bundle Branches inside Septum */}
+        <line x1="149" y1="126" x2="156" y2="146" stroke={ventActive ? '#60A5FA' : '#FBBF24'} strokeWidth="3.4" strokeLinecap="round" />
         {/* Right Bundle Branch */}
         <path
-          d="M 136 116 C 126 140, 114 166, 86 154"
+          d="M 155 146 C 150 174, 144 214, 102 198"
           fill="none"
-          stroke={isRbbb ? '#EF4444' : ventActive ? '#2563EB' : '#F59E0B'}
-          strokeWidth={ventActive ? 3.5 : 2.3}
+          stroke={isRbbb ? '#F87171' : ventActive ? '#60A5FA' : '#FBBF24'}
+          strokeWidth={ventActive ? 3.5 : 2.4}
           strokeDasharray={isRbbb ? '3 3' : undefined}
           strokeLinecap="round"
         />
-        {/* Left Bundle Branch */}
+        {/* Left Bundle Branch + Purkinje */}
         <path
-          d="M 138 116 C 148 142, 166 168, 188 148"
+          d="M 157 146 C 166 178, 186 226, 224 196"
           fill="none"
-          stroke={isLbbb ? '#EF4444' : ventActive ? '#2563EB' : '#F59E0B'}
-          strokeWidth={ventActive ? 3.5 : 2.3}
+          stroke={isLbbb ? '#F87171' : ventActive ? '#60A5FA' : '#FBBF24'}
+          strokeWidth={ventActive ? 3.5 : 2.4}
           strokeDasharray={isLbbb ? '3 3' : undefined}
           strokeLinecap="round"
         />
 
-        {/* Block Markers (RBBB / LBBB) */}
+        {/* Block Markers */}
         {isRbbb && (
-          <g transform="translate(122, 134)">
-            <circle r="8" fill="#DC2626" />
+          <g transform="translate(148, 166)">
+            <circle r="8.5" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1.2" />
             <text x="0" y="3.5" fontSize="10" fontWeight="800" fill="#FFF" textAnchor="middle">
               ✕
             </text>
           </g>
         )}
         {isLbbb && (
-          <g transform="translate(152, 134)">
-            <circle r="8" fill="#DC2626" />
+          <g transform="translate(168, 166)">
+            <circle r="8.5" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1.2" />
             <text x="0" y="3.5" fontSize="10" fontWeight="800" fill="#FFF" textAnchor="middle">
               ✕
             </text>
@@ -391,9 +378,9 @@ export const CardiacConductionModel: React.FC<CardiacConductionModelProps> = ({
         {/* VTach / 3rd-Degree Ventricular Focus */}
         {(isVtach || isAvBlock3) && (
           <g>
-            <circle cx="166" cy="148" r="9" fill="#DC2626" opacity="0.88" />
-            <circle cx="166" cy="148" r="15" fill="none" stroke="#DC2626" strokeWidth="2" strokeDasharray="3 2" />
-            <text x="166" y="151.5" fontSize="9" fontWeight="800" fill="#FFF" textAnchor="middle">
+            <circle cx="204" cy="186" r="10" fill="#DC2626" stroke="#FFFFFF" strokeWidth="1.2" />
+            <circle cx="204" cy="186" r="16" fill="none" stroke="#FDE047" strokeWidth="2" strokeDasharray="3 2" />
+            <text x="204" y="190" fontSize="10" fontWeight="800" fill="#FFF" textAnchor="middle">
               ⚡
             </text>
           </g>
@@ -401,58 +388,44 @@ export const CardiacConductionModel: React.FC<CardiacConductionModelProps> = ({
 
         {/* SA Node */}
         <circle
-          cx="85"
-          cy="63"
-          r={atriaActive ? 9 : 6.5}
-          fill={
-            conditionId === 'sinus_brady'
-              ? '#0284C7'
-              : conditionId === 'sinus_tachy' || atriaActive
-                ? '#DC2626'
-                : '#F59E0B'
-          }
+          cx="86"
+          cy="94"
+          r={atriaActive ? 9 : 7}
+          fill={conditionId === 'sinus_brady' ? '#0284C7' : conditionId === 'sinus_tachy' || atriaActive ? '#EF4444' : '#F59E0B'}
           stroke="#FFFFFF"
-          strokeWidth="1.5"
+          strokeWidth="1.6"
         />
-        <text x="58" y="54" fontSize="8.5" fontWeight="800" fill="var(--text, #0F172A)">
+        <text x="64" y="88" fontSize="8.5" fontWeight="800" fill="var(--text, #0F172A)">
           SA
         </text>
 
         {/* AV Node */}
-        <circle
-          cx="134"
-          cy="99"
-          r={avActive ? 9 : 6.5}
-          fill={avActive ? '#DC2626' : '#F59E0B'}
-          stroke="#FFFFFF"
-          strokeWidth="1.5"
-        />
+        <circle cx="147" cy="124" r={avActive ? 9 : 7} fill={avActive ? '#EF4444' : '#F59E0B'} stroke="#FFFFFF" strokeWidth="1.6" />
         {isAvBlock3 && (
-          <text x="134" y="102.5" fontSize="9.5" fontWeight="900" fill="#FFF" textAnchor="middle">
+          <text x="147" y="127.5" fontSize="9.5" fontWeight="900" fill="#FFF" textAnchor="middle">
             ✕
           </text>
         )}
-        <text x="145" y="96" fontSize="8.5" fontWeight="800" fill="var(--text, #0F172A)">
+        <text x="158" y="122" fontSize="8.5" fontWeight="800" fill="#FEF2F2">
           AV
         </text>
 
         {/* Chamber Labels */}
-        <text x="98" y="83" fontSize="8" fontWeight="700" fill="var(--text-muted, #475569)" textAnchor="middle">
+        <text x="102" y="116" fontSize="8.5" fontWeight="800" fill="#FFFFFF" textAnchor="middle">
           RA
         </text>
-        <text x="166" y="81" fontSize="8" fontWeight="700" fill="var(--text-muted, #475569)" textAnchor="middle">
+        <text x="200" y="106" fontSize="8.5" fontWeight="800" fill="#FFFFFF" textAnchor="middle">
           LA
         </text>
-        <text x="106" y="138" fontSize="8" fontWeight="700" fill="var(--text-muted, #475569)" textAnchor="middle">
+        <text x="120" y="182" fontSize="8.5" fontWeight="800" fill="#FFFFFF" textAnchor="middle">
           RV
         </text>
-        <text x="166" y="132" fontSize="8" fontWeight="700" fill="var(--text-muted, #475569)" textAnchor="middle">
+        <text x="202" y="176" fontSize="9" fontWeight="800" fill="#FFFFFF" textAnchor="middle">
           LV
         </text>
 
-        {/* Footer Labels */}
-        <text x="140" y="228" fontSize="9" fontWeight="700" fill="var(--text-muted, #64748B)" textAnchor="middle">
-          Cardiac Conduction &amp; Chamber Model
+        <text x="160" y="271" fontSize="9" fontWeight="700" fill="var(--text-muted, #64748B)" textAnchor="middle">
+          Anatomical Conduction System
         </text>
       </svg>
 
