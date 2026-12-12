@@ -1,39 +1,39 @@
-# EKG Systematic Studio — Interactive 12-Lead Active Learning Simulator
+# EKG Systematic Studio — Live Classroom Teaching & Self-Study Simulator
 
-An interactive, mathematically synthesized 12-lead ECG/EKG active-learning studio featuring a 5-step guided orientation, endless mathematical fundamentals drills, a 20-condition pathology atlas with cardiac conduction models, a Leitner spaced-repetition MCQ quiz, and a separate for-fun Speed Blitz & Leaderboard.
+An interactive, mathematically synthesized 12-lead ECG/EKG active-learning platform with two dedicated experiences:
 
-## Features
+1. **Live Classroom Mode (`#/` & `#/instructor`)** — Instructor-led synchronous teaching with a live laser pointer, pinned ECG annotations, QR room join, live class polls, dynamic talking points, anonymized reasoning spotlighting, and per-student progress analytics.
+2. **Take-Home Studio (`#/take-home`)** — Self-paced 5-stage study suite hidden on its own route (5-Step Guided Orientation, Endless Fundamentals, 20-Condition Pathology Atlas, Spaced-Repetition MCQ, and a for-fun Speed Blitz Leaderboard).
 
-### Stage 1: Guided 5-Step Orientation
-1. **Heart → Waves**: Synchronized **Cardiac Conduction & Chamber Model** (`SA Node → AV Node → Bundle of His → Bundle Branches → Purkinje`) paired with a playable Lead II cycle (`P`, `PR`, `QRS`, `ST`, `T`, `QT`) and inline checkpoint.
-2. **Signal Direction (Unit Circle Lab)**: Interactive frontal-plane vector slider and 360° sweep showing how propagation direction ($\cos \Delta\theta$) controls upward, equiphasic, and downward amplitudes across `I, II, III, aVR, aVL, aVF`.
-3. **Lead Regions (4 Memory Anchors)**:
-   - **F is for Floor** (`II, III, aVF`): Inferior wall
-   - **L is for Left** (`I, aVL, V5, V6`): Left lateral wall
-   - **R is for Right** (`aVR, V1, V2`): Right heart & right chest
-   - **Middle = Septal Wall** (`V3, V4`): Interventricular septal / anterior wall
-   - Plus optional **All 12 Leads at a Glance** cards with 2.5× magnifying loupe.
-4. **Boxes & Physical Calipers**: Exam-realistic draggable calipers (**A** and **B** legs + march-out shaded middle band, with zero auto-calculated numeric values) so students practice counting 40 ms small boxes and 200 ms large boxes themselves.
-5. **Readiness Quiz**: Active-recall MCQ linking Lead II waves, heart conduction phases, lead mnemonics, and unit-circle deflections.
+---
 
-### Stage 2: Endless Fundamentals Practice
-- Procedurally generated strips testing **Rate** (bpm & Brady/Normal/Tachy), **Rhythm** (Regular/Irregular & Sinus/Non-Sinus), **PR Interval**, **QRS Length**, and **Cardiac Axis** (Normal, LAD, RAD, Extreme) with exam-realistic physical calipers, optional baseline wander, and step-by-step box-counting math + hexaxial compass feedback.
+## Live Classroom Teaching Features
 
-### Stage 3: Representative Abnormalities Atlas (20 Conditions)
-- Covers Rate & Rhythm (`Sinus Bradycardia`, `Sinus Tachycardia`, `AFib`, `Atrial Flutter`, `VTach`), P/PR & AV Blocks (`1st-Degree`, `Mobitz I`, `Mobitz II`, `3rd-Degree`, `WPW`), QRS & Conduction (`RBBB`, `LBBB`, `LVH`), ST & Ischemia (`Inferior/Anterior/Lateral STEMI`, `Pericarditis`, `NSTEMI`), and T Wave & QT (`Hyperkalemia`, `Long QT`).
-- Live **"Regenerate Variation"** button, **Overlay Normal Sinus Beat** zoom comparison, and pathology-specific heart conduction diagrams.
+- **Instructor Console (`#/instructor`)**
+  - Passcode-gated (`EKG101` default; customizable in **Sync & Settings** or via `VITE_INSTRUCTOR_PASSCODE`).
+  - **Room Management & QR Join**: Auto-creates a 6-character room code with scannable QR code modal and **Open Student Tab ↗** quick tester.
+  - **Live Point & Pin Tools**: Click **🎯 Point Live** to project a pulsing red laser pointer onto every student's ECG in real time, or **🏷️ Pin Label** to drop numbered callouts directly onto the 12-lead trace.
+  - **Orientation & Case Pacing**: Broadcast the synced Warm-Up Orientation (`Heart → Waves`, `Unit Circle`, `Lead Regions F/L/R/Septal`) or step through 6 clinical cases (plus any of the 21 conditions via **Custom**): `0. Inspect EKG` → `1. Open Poll` → `2. Reveal & Debrief`.
+  - **Live Polls, Talking Points & Reasoning Feed**: Real-time class vote bars, dynamic talking points tailored to distractor votes, anonymized student reasoning feed with **Spotlight on Student Screens**, and **Projector Mode**.
+  - **Student Progress & Analytics**: Tracks connected students, accuracy, reasoning notes, and leads zoomed, with one-click **Export CSV** and **Export JSON**.
+- **Student Classroom View (`#/` or `#/join/<ROOMCODE>`)**
+  - Join via room code or QR scan, follow the instructor screen (including live pointer & pinned labels) or browse freely when enabled, inspect any lead at 2.5× zoom with exam-realistic physical calipers, and submit poll answers + clinical reasoning.
 
-### Stage 4: Spaced-Repetition MCQ
-- 5-option **Multiple-Choice Quiz (A–E)** with clinically confusable distractors.
-- **Leitner 5-Box Spaced Repetition** (`localStorage` persisted) tracking per-condition `✓ Right / ✗ Wrong` counts, demoting missed diagnoses to Box 1 for rapid re-testing with fresh mathematical traces, plus a **"Drill Missed"** filter and **Mastery Tracker** drawer.
+### Multi-Device Live Sync (Optional Firebase Realtime Database)
+- **Zero-config Local Multi-Tab Sync**: Works out of the box on a single machine using `BroadcastChannel` + `localStorage` so you can test `#/instructor` and `#/join/<CODE>` side-by-side immediately.
+- **Multi-Device Classroom Sync**: Paste a free Firebase Realtime Database config inside **#/instructor → Sync & Settings** (or set `VITE_FIREBASE_*` GitHub Actions secrets using `.env.example` and `database.rules.json`).
 
-### Stage 5: Speed Blitz & Leaderboard (For-Fun Arcade Mode)
-- Completely isolated from Stage 4 Spaced Repetition stats.
-- **60-Second Sprint** and **10-Case Speedrun** modes with accuracy-first + speed + streak scoring, keyboard shortcuts (`A–D` / `1–4`), and a persistent **Leaderboard** with benchmark Par targets (`Attending Par`, `Resident Par`, `MS3 Par`).
-- Full **Light Mode / Dark Mode** UI toggle plus **Pink Graph Paper / ICU Monitor** ECG display toggle.
+---
 
-## Mathematical ECG Engine
-All 12 leads are synthesized at `500 Hz` using a 2D frontal-plane electrical dipole projected via Einthoven's Law ($I + III = II$) and Goldberger augmented equations alongside anatomically weighted precordial leads (`V1–V6`).
+## Take-Home Studio (`#/take-home`)
+
+1. **Guided 5-Step Orientation**: `Heart → Waves` (synced conduction model), `Signal Direction` (unit circle amplitude lab), `Lead Regions` (`F is for Floor`, `L is for Left`, `R is for Right`, `Middle = Septal Wall`), `Boxes & Physical Calipers` (march-out span with zero spoiler readouts), and `Readiness Quiz`.
+2. **Endless Fundamentals**: Procedural drills for Rate, Rhythm, PR Interval, QRS Length, and Cardiac Axis.
+3. **Abnormalities Atlas**: 20 representative pathologies with **Regenerate Variation**, **Overlay Normal Sinus Beat**, and pathology-specific heart conduction models.
+4. **Spaced-Repetition MCQ**: Leitner 5-box mastery tracker (`localStorage` persisted) with a **Drill Missed** focus filter.
+5. **Speed Blitz & Leaderboard**: Isolated for-fun 60-Second Sprint & 10-Case Speedrun modes with benchmark Par scores.
+
+---
 
 ## Development
 

@@ -7,10 +7,17 @@ import { AbnormalityChallengeModule } from './modules/AbnormalityChallengeModule
 import { FundamentalsDrillModule } from './modules/FundamentalsDrillModule';
 import { LeadIntroModule } from './modules/LeadIntroModule';
 import { SpeedBlitzModule } from './modules/SpeedBlitzModule';
+import { InstructorConsoleView } from './views/InstructorConsoleView';
+import { StudentClassroomView } from './views/StudentClassroomView';
 
-type StageId = 'intro' | 'fundamentals' | 'atlas' | 'challenge' | 'blitz';
+type AppRoute =
+  | { kind: 'classroom'; joinCode: string | null }
+  | { kind: 'instructor' }
+  | { kind: 'take-home' };
 
-const STAGES: Array<{ id: StageId; step: string; title: string; subtitle: string }> = [
+type TakeHomeStageId = 'intro' | 'fundamentals' | 'atlas' | 'challenge' | 'blitz';
+
+const TAKE_HOME_STAGES: Array<{ id: TakeHomeStageId; step: string; title: string; subtitle: string }> = [
   { id: 'intro', step: '01', title: 'Guided Orientation', subtitle: '5-step walkthrough & quiz' },
   { id: 'fundamentals', step: '02', title: 'Endless Fundamentals', subtitle: 'Rate, Rhythm, PR, QRS & Axis' },
   { id: 'atlas', step: '03', title: 'Abnormalities Atlas', subtitle: 'Pathology & Heart Models' },
@@ -18,8 +25,19 @@ const STAGES: Array<{ id: StageId; step: string; title: string; subtitle: string
   { id: 'blitz', step: '05', title: 'Speed Blitz', subtitle: 'For-fun leaderboard' },
 ];
 
+function parseHash(): AppRoute {
+  const raw = window.location.hash || '#/';
+  const path = raw.replace(/^#/, '');
+  if (path.startsWith('/instructor')) return { kind: 'instructor' };
+  if (path.startsWith('/take-home')) return { kind: 'take-home' };
+  const joinMatch = path.match(/^\/join\/([A-Za-z0-9]+)/i);
+  if (joinMatch) return { kind: 'classroom', joinCode: joinMatch[1].toUpperCase() };
+  return { kind: 'classroom', joinCode: null };
+}
+
 export const App: React.FC = () => {
-  const [stage, setStage] = useState<StageId>('intro');
+  const [route, setRoute] = useState<AppRoute>(() => parseHash());
+  const [takeHomeStage, setTakeHomeStage] = useState<TakeHomeStageId>('intro');
   const [ecgTheme, setEcgTheme] = useState<'paper' | 'monitor'>('paper');
   const [appTheme, setAppTheme] = useState<'light' | 'dark'>(() => {
     try {
@@ -32,6 +50,12 @@ export const App: React.FC = () => {
   const [zoomState, setZoomState] = useState<{ lead: LeadName; recording: EcgRecording } | null>(null);
 
   useEffect(() => {
+    const onHash = () => setRoute(parseHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
     document.documentElement.setAttribute('data-theme', appTheme);
     try {
       window.localStorage.setItem('ekg-studio-theme', appTheme);
@@ -39,6 +63,12 @@ export const App: React.FC = () => {
       // ignore storage errors
     }
   }, [appTheme]);
+
+  const navigateHash = (hash: string) => {
+    window.location.hash = hash;
+    setRoute(parseHash());
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const normalBaseline = useMemo(
     () =>
@@ -82,19 +112,48 @@ export const App: React.FC = () => {
             <div>
               <h1>EKG Systematic Studio</h1>
               <p className="brand-sub">
-                Active Learning 12-Lead Simulator · Physiology, Vector Models &amp; Spaced Repetition
+                {route.kind === 'instructor'
+                  ? 'Instructor Teaching Console · Live Pointer, Polls & Student Tracking'
+                  : route.kind === 'take-home'
+                    ? 'Take-Home Self-Study Studio · Guided Lessons, Spaced Repetition & Speed Blitz'
+                    : 'Live Classroom Session · Synced 12-Lead Interpretation'}
               </p>
             </div>
           </div>
 
           <div className="header-controls">
+            <div className="mode-route-group" role="navigation" aria-label="Workspace mode">
+              <button
+                type="button"
+                className={`btn btn-sm ${route.kind === 'classroom' ? 'btn-primary' : 'btn-outline'}`}
+                onClick={() => navigateHash('#/')}
+              >
+                🎓 Live Classroom
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${route.kind === 'instructor' ? 'btn-primary' : 'btn-outline'}`}
+                onClick={() => navigateHash('#/instructor')}
+              >
+                🧑‍🏫 Instructor Console
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${route.kind === 'take-home' ? 'btn-teal' : 'btn-outline'}`}
+                onClick={() => navigateHash('#/take-home')}
+                title="Open self-paced Take-Home practice & study modules"
+              >
+                📚 Take-Home Studio
+              </button>
+            </div>
+
             <button
               type="button"
               className="btn btn-sm btn-outline"
               onClick={() => setAppTheme((t) => (t === 'light' ? 'dark' : 'light'))}
               title="Toggle Light / Dark UI Theme"
             >
-              {appTheme === 'light' ? '🌙 Dark Mode' : '☀️ Light Mode'}
+              {appTheme === 'light' ? '🌙 Dark' : '☀️ Light'}
             </button>
             <button
               type="button"
@@ -102,67 +161,87 @@ export const App: React.FC = () => {
               onClick={() => setEcgTheme((t) => (t === 'paper' ? 'monitor' : 'paper'))}
               title="Switch between clinical pink paper and ICU bedside monitor"
             >
-              {ecgTheme === 'paper' ? '📄 Pink Graph Paper' : '🖥 ICU Monitor Mode'}
+              {ecgTheme === 'paper' ? '📄 Paper' : '🖥 ICU'}
             </button>
           </div>
         </div>
 
-        <nav className="stage-nav" aria-label="Learning stages">
-          <div className="stage-nav-inner">
-            {STAGES.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                className={`stage-btn ${stage === s.id ? 'active' : ''}`}
-                onClick={() => setStage(s.id)}
-              >
-                <span className="stage-num">{s.step}</span>
-                <span className="stage-text">
-                  <strong>{s.title}</strong>
-                  <small>{s.subtitle}</small>
-                </span>
-              </button>
-            ))}
-          </div>
-        </nav>
+        {/* Take-Home 5-Stage Sub-Nav (hidden in Classroom & Instructor modes) */}
+        {route.kind === 'take-home' && (
+          <nav className="stage-nav" aria-label="Take-home learning stages">
+            <div className="stage-nav-inner">
+              {TAKE_HOME_STAGES.map((s) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  className={`stage-btn ${takeHomeStage === s.id ? 'active' : ''}`}
+                  onClick={() => setTakeHomeStage(s.id)}
+                >
+                  <span className="stage-num">{s.step}</span>
+                  <span className="stage-text">
+                    <strong>{s.title}</strong>
+                    <small>{s.subtitle}</small>
+                  </span>
+                </button>
+              ))}
+            </div>
+          </nav>
+        )}
       </header>
 
       <main className="main-content">
-        {stage === 'intro' && (
-          <LeadIntroModule
+        {route.kind === 'classroom' && (
+          <StudentClassroomView
             theme={ecgTheme}
+            initialJoinCode={route.joinCode}
             onSelectLead={handleSelectLead}
-            onGoToFundamentals={() => {
-              setStage('fundamentals');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onGoToTakeHome={() => navigateHash('#/take-home')}
           />
         )}
-        {stage === 'fundamentals' && (
-          <FundamentalsDrillModule
-            theme={ecgTheme}
-            onSelectLead={handleSelectLead}
-            onGoToAtlas={() => {
-              setStage('atlas');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
+
+        {route.kind === 'instructor' && (
+          <InstructorConsoleView theme={ecgTheme} onSelectLead={handleSelectLead} />
         )}
-        {stage === 'atlas' && (
-          <AbnormalitiesAtlasModule
-            theme={ecgTheme}
-            onSelectLead={handleSelectLead}
-            onGoToChallenge={() => {
-              setStage('challenge');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-          />
-        )}
-        {stage === 'challenge' && (
-          <AbnormalityChallengeModule theme={ecgTheme} onSelectLead={handleSelectLead} />
-        )}
-        {stage === 'blitz' && (
-          <SpeedBlitzModule theme={ecgTheme} onSelectLead={handleSelectLead} />
+
+        {route.kind === 'take-home' && (
+          <>
+            {takeHomeStage === 'intro' && (
+              <LeadIntroModule
+                theme={ecgTheme}
+                onSelectLead={handleSelectLead}
+                onGoToFundamentals={() => {
+                  setTakeHomeStage('fundamentals');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
+            {takeHomeStage === 'fundamentals' && (
+              <FundamentalsDrillModule
+                theme={ecgTheme}
+                onSelectLead={handleSelectLead}
+                onGoToAtlas={() => {
+                  setTakeHomeStage('atlas');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
+            {takeHomeStage === 'atlas' && (
+              <AbnormalitiesAtlasModule
+                theme={ecgTheme}
+                onSelectLead={handleSelectLead}
+                onGoToChallenge={() => {
+                  setTakeHomeStage('challenge');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
+            {takeHomeStage === 'challenge' && (
+              <AbnormalityChallengeModule theme={ecgTheme} onSelectLead={handleSelectLead} />
+            )}
+            {takeHomeStage === 'blitz' && (
+              <SpeedBlitzModule theme={ecgTheme} onSelectLead={handleSelectLead} />
+            )}
+          </>
         )}
       </main>
 

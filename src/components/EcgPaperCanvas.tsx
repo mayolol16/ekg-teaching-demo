@@ -4,6 +4,8 @@ import { EcgRecording, LeadName } from '../ecg/types';
 export type CanvasLayoutMode = '12-lead' | 'fundamentals' | 'single';
 export type WaveformHighlight = 'p' | 'pr' | 'qrs' | 'st' | 't' | 'qt' | null;
 
+export type CanvasToolMode = 'none' | 'point' | 'label';
+
 export interface EcgPaperCanvasProps {
   recording: EcgRecording;
   layout?: CanvasLayoutMode;
@@ -17,6 +19,10 @@ export interface EcgPaperCanvasProps {
   reciprocalLeads?: LeadName[];
   highlightInterval?: WaveformHighlight;
   hideHighlightLabel?: boolean;
+  livePointer?: { xPct: number; yPct: number } | null;
+  pinnedLabels?: Array<{ id: string; xPct: number; yPct: number; text: string }>;
+  interactiveTool?: CanvasToolMode;
+  onCanvasMark?: (xPct: number, yPct: number) => void;
   onSelectLead?: (lead: LeadName) => void;
   className?: string;
 }
@@ -49,6 +55,10 @@ export const EcgPaperCanvas: React.FC<EcgPaperCanvasProps> = ({
   reciprocalLeads = [],
   highlightInterval = null,
   hideHighlightLabel = false,
+  livePointer = null,
+  pinnedLabels = [],
+  interactiveTool = 'none',
+  onCanvasMark,
   onSelectLead,
   className = '',
 }) => {
@@ -666,6 +676,13 @@ export const EcgPaperCanvas: React.FC<EcgPaperCanvasProps> = ({
     const xMm = (e.clientX - rect.left) / pxPerMm;
     const yMm = (e.clientY - rect.top) / pxPerMm;
 
+    if ((interactiveTool === 'point' || interactiveTool === 'label') && onCanvasMark) {
+      const xPct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+      const yPct = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+      onCanvasMark(Number(xPct.toFixed(2)), Number(yPct.toFixed(2)));
+      return;
+    }
+
     if (calipersEnabled) {
       const dataMm = xMm - dims.calMm;
       const distA = Math.abs(dataMm - caliperAMm);
@@ -748,16 +765,57 @@ export const EcgPaperCanvas: React.FC<EcgPaperCanvasProps> = ({
           </button>
         </div>
       )}
-      <canvas
-        ref={canvasRef}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        className={`ecg-canvas ${onSelectLead && layout !== 'single' ? 'clickable-leads' : ''} ${
-          calipersEnabled ? 'calipers-active' : ''
-        }`}
-      />
+      <div className="ecg-canvas-stage">
+        <canvas
+          ref={canvasRef}
+          role={interactiveTool !== 'none' ? 'button' : 'img'}
+          tabIndex={interactiveTool !== 'none' ? 0 : undefined}
+          aria-label={
+            interactiveTool === 'point'
+              ? 'ECG Canvas — Click to place live laser pointer'
+              : interactiveTool === 'label'
+                ? 'ECG Canvas — Click to pin label'
+                : '12-Lead ECG Waveform Canvas'
+          }
+          onKeyDown={(e) => {
+            if (interactiveTool !== 'none' && onCanvasMark && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault();
+              onCanvasMark(50, 50);
+            }
+          }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          className={`ecg-canvas ${
+            interactiveTool !== 'none'
+              ? 'tool-marking'
+              : onSelectLead && layout !== 'single'
+                ? 'clickable-leads'
+                : ''
+          } ${calipersEnabled ? 'calipers-active' : ''}`}
+        />
+
+        {pinnedLabels.map((pin, idx) => (
+          <div
+            key={pin.id}
+            className="pinned-anno-pin"
+            style={{ left: `${pin.xPct}%`, top: `${pin.yPct}%` }}
+            aria-hidden="true"
+          >
+            <span className="pin-dot">{idx + 1}</span>
+            <span className="pin-tag">{pin.text}</span>
+          </div>
+        ))}
+
+        {livePointer && (
+          <div
+            className="live-pointer-dot"
+            style={{ left: `${livePointer.xPct}%`, top: `${livePointer.yPct}%` }}
+            aria-hidden="true"
+          />
+        )}
+      </div>
     </div>
   );
 };

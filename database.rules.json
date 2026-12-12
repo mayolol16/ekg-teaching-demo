@@ -1,0 +1,22 @@
+{
+  "rules": {
+    "rooms": {
+      "$roomCode": {
+        ".read": true,
+        "state": {
+          ".write": true
+        },
+        "presence": {
+          "$clientId": {
+            ".write": true
+          }
+        },
+        "polls": {
+          "$caseId": {
+            ".write": true
+          }
+        }
+      }
+    }
+  }
+}

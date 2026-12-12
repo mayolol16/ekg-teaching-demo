@@ -44,10 +44,28 @@ function buildQrsMiniPath(proj: number): string {
   return pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
 }
 
-export const LeadVectorLab: React.FC = () => {
-  const [vectorDeg, setVectorDeg] = useState(55);
+interface LeadVectorLabProps {
+  controlledAngle?: number;
+  onAngleChange?: (deg: number) => void;
+  readOnly?: boolean;
+}
+
+export const LeadVectorLab: React.FC<LeadVectorLabProps> = ({
+  controlledAngle,
+  onAngleChange,
+  readOnly = false,
+}) => {
+  const [internalDeg, setInternalDeg] = useState(55);
   const [inspectedLead, setInspectedLead] = useState<LimbLeadAxis['lead']>('II');
   const [sweeping, setSweeping] = useState(false);
+
+  const vectorDeg = controlledAngle !== undefined ? controlledAngle : internalDeg;
+
+  const setVectorDeg = (next: number | ((prev: number) => number)) => {
+    const resolved = typeof next === 'function' ? next(vectorDeg) : next;
+    if (onAngleChange) onAngleChange(resolved);
+    if (controlledAngle === undefined) setInternalDeg(resolved);
+  };
 
   useEffect(() => {
     if (!sweeping) return;
@@ -78,26 +96,28 @@ export const LeadVectorLab: React.FC = () => {
     <div className="vector-lab-grid">
       {/* Left: Interactive Unit Circle */}
       <div className="vector-circle-pane">
-        <div className="vector-controls-top">
-          <div className="preset-row">
-            <button type="button" className="btn btn-sm btn-outline" onClick={() => { setSweeping(false); setVectorDeg(55); }}>
-              Normal (+55°)
-            </button>
-            <button type="button" className="btn btn-sm btn-outline" onClick={() => { setSweeping(false); setVectorDeg(-55); }}>
-              LAD (-55°)
-            </button>
-            <button type="button" className="btn btn-sm btn-outline" onClick={() => { setSweeping(false); setVectorDeg(125); }}>
-              RAD (+125°)
-            </button>
-            <button
-              type="button"
-              className={`btn btn-sm ${sweeping ? 'btn-primary' : 'btn-teal'}`}
-              onClick={() => setSweeping((s) => !s)}
-            >
-              {sweeping ? '⏸ Pause Sweep' : '▶ Sweep 360°'}
-            </button>
+        {!readOnly && (
+          <div className="vector-controls-top">
+            <div className="preset-row">
+              <button type="button" className="btn btn-sm btn-outline" onClick={() => { setSweeping(false); setVectorDeg(55); }}>
+                Normal (+55°)
+              </button>
+              <button type="button" className="btn btn-sm btn-outline" onClick={() => { setSweeping(false); setVectorDeg(-55); }}>
+                LAD (-55°)
+              </button>
+              <button type="button" className="btn btn-sm btn-outline" onClick={() => { setSweeping(false); setVectorDeg(125); }}>
+                RAD (+125°)
+              </button>
+              <button
+                type="button"
+                className={`btn btn-sm ${sweeping ? 'btn-primary' : 'btn-teal'}`}
+                onClick={() => setSweeping((s) => !s)}
+              >
+                {sweeping ? '⏸ Pause Sweep' : '▶ Sweep 360°'}
+              </button>
+            </div>
           </div>
-        </div>
+        )}
 
         <svg
           viewBox="0 0 300 296"
@@ -183,6 +203,7 @@ export const LeadVectorLab: React.FC = () => {
             type="range"
             min={-180}
             max={180}
+            disabled={readOnly}
             value={vectorDeg}
             onChange={(e) => {
               setSweeping(false);
