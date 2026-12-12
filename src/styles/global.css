@@ -1316,10 +1316,39 @@ p {
   background: #fffdfb;
 }
 
+.ecg-scroll-viewport {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-pan-hint {
+  display: none;
+  padding: 5px 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-align: center;
+  color: #475569;
+  background: #f1f5f9;
+  border-bottom: 1px solid #cbd5e1;
+}
+
 .ecg-canvas {
   display: block;
   width: 100%;
+  touch-action: pan-x pan-y;
+}
+
+.ecg-canvas.touch-lock {
   touch-action: none;
+}
+
+svg.heart-svg,
+svg.hexaxial-svg,
+svg.conduction-svg,
+svg.unit-circle-svg {
+  max-width: 100%;
+  height: auto;
 }
 
 .ecg-canvas.clickable-leads {
@@ -2491,6 +2520,14 @@ p {
   flex-wrap: wrap;
 }
 
+.inst-nav-wrap .inline-input-row {
+  flex-wrap: wrap;
+}
+
+.inst-nav-wrap .inline-input-row .btn {
+  white-space: nowrap;
+}
+
 .select-compact {
   width: 210px;
 }
@@ -2786,12 +2823,61 @@ p {
 }
 
 @media (max-width: 720px) {
+  .app-header {
+    position: static;
+  }
+  .header-inner {
+    padding: 10px 12px 8px;
+    gap: 8px;
+  }
+  .brand-sub {
+    display: none;
+  }
+  .main-content {
+    padding: 12px 10px 36px;
+  }
+  .card {
+    padding: 14px 12px;
+  }
+  .mobile-pan-hint {
+    display: block;
+  }
   .mode-route-group {
     border-right: none;
     padding-right: 0;
+    margin-right: 0;
+    width: 100%;
   }
   .stage-nav-inner {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .stage-btn {
+    flex: 0 0 auto;
+    min-width: 162px;
+  }
+  .btn,
+  .mcq-option,
+  .choice-btn {
+    min-height: 42px;
+  }
+  .text-input,
+  .select-compact,
+  .input-sm,
+  .search-input {
+    width: 100%;
+    max-width: 100%;
+  }
+  .territory-visuals {
+    justify-content: center;
+  }
+  .leaderboard-table,
+  .wave-ref-table {
+    min-width: 560px;
   }
   .cheat-sheet-banner,
   .all-leads-grid,
@@ -2809,7 +2895,8 @@ p {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .lead-proj-row {
-    grid-template-columns: 100px 1fr 60px 56px;
-    gap: 8px;
+    grid-template-columns: 78px 1fr 52px 48px;
+    gap: 6px;
+    padding: 7px 8px;
   }
 }

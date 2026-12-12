@@ -123,7 +123,9 @@ export const EcgPaperCanvas: React.FC<EcgPaperCanvasProps> = ({
     return () => ro.disconnect();
   }, []);
 
-  const pxPerMm = containerWidth / dims.totalWidthMm;
+  const minReadableWidth = layout === 'single' ? 420 : 820;
+  const renderWidth = Math.max(containerWidth, minReadableWidth);
+  const pxPerMm = renderWidth / dims.totalWidthMm;
   const canvasHeightPx = Math.round(dims.totalHeightMm * pxPerMm);
 
   const cells = useMemo<LeadCellRect[]>(() => {
@@ -230,7 +232,7 @@ export const EcgPaperCanvas: React.FC<EcgPaperCanvasProps> = ({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-    const widthPx = Math.round(containerWidth);
+    const widthPx = Math.round(renderWidth);
     const heightPx = canvasHeightPx;
 
     canvas.width = Math.round(widthPx * dpr);
@@ -645,7 +647,7 @@ export const EcgPaperCanvas: React.FC<EcgPaperCanvasProps> = ({
     layout,
     cells,
     dims,
-    containerWidth,
+    renderWidth,
     canvasHeightPx,
     pxPerMm,
     theme,
@@ -689,7 +691,7 @@ export const EcgPaperCanvas: React.FC<EcgPaperCanvasProps> = ({
       const distB = Math.abs(dataMm - caliperBMm);
       const minC = Math.min(caliperAMm, caliperBMm);
       const maxC = Math.max(caliperAMm, caliperBMm);
-      if (Math.min(distA, distB) < 6) {
+      if (Math.min(distA, distB) < 10) {
         draggingRef.current = distA <= distB ? 'A' : 'B';
         canvas.setPointerCapture(e.pointerId);
         return;
@@ -765,56 +767,63 @@ export const EcgPaperCanvas: React.FC<EcgPaperCanvasProps> = ({
           </button>
         </div>
       )}
-      <div className="ecg-canvas-stage">
-        <canvas
-          ref={canvasRef}
-          role={interactiveTool !== 'none' ? 'button' : 'img'}
-          tabIndex={interactiveTool !== 'none' ? 0 : undefined}
-          aria-label={
-            interactiveTool === 'point'
-              ? 'ECG Canvas — Click to place live laser pointer'
-              : interactiveTool === 'label'
-                ? 'ECG Canvas — Click to pin label'
-                : '12-Lead ECG Waveform Canvas'
-          }
-          onKeyDown={(e) => {
-            if (interactiveTool !== 'none' && onCanvasMark && (e.key === 'Enter' || e.key === ' ')) {
-              e.preventDefault();
-              onCanvasMark(50, 50);
+      {layout !== 'single' && (
+        <div className="mobile-pan-hint">
+          ← Swipe left / right to pan all leads · Tap any lead to zoom →
+        </div>
+      )}
+      <div className="ecg-scroll-viewport">
+        <div className="ecg-canvas-stage" style={{ width: `${Math.round(renderWidth)}px` }}>
+          <canvas
+            ref={canvasRef}
+            role={interactiveTool !== 'none' ? 'button' : 'img'}
+            tabIndex={interactiveTool !== 'none' ? 0 : undefined}
+            aria-label={
+              interactiveTool === 'point'
+                ? 'ECG Canvas — Click to place live laser pointer'
+                : interactiveTool === 'label'
+                  ? 'ECG Canvas — Click to pin label'
+                  : '12-Lead ECG Waveform Canvas'
             }
-          }}
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerUp}
-          className={`ecg-canvas ${
-            interactiveTool !== 'none'
-              ? 'tool-marking'
-              : onSelectLead && layout !== 'single'
-                ? 'clickable-leads'
-                : ''
-          } ${calipersEnabled ? 'calipers-active' : ''}`}
-        />
-
-        {pinnedLabels.map((pin, idx) => (
-          <div
-            key={pin.id}
-            className="pinned-anno-pin"
-            style={{ left: `${pin.xPct}%`, top: `${pin.yPct}%` }}
-            aria-hidden="true"
-          >
-            <span className="pin-dot">{idx + 1}</span>
-            <span className="pin-tag">{pin.text}</span>
-          </div>
-        ))}
-
-        {livePointer && (
-          <div
-            className="live-pointer-dot"
-            style={{ left: `${livePointer.xPct}%`, top: `${livePointer.yPct}%` }}
-            aria-hidden="true"
+            onKeyDown={(e) => {
+              if (interactiveTool !== 'none' && onCanvasMark && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                onCanvasMark(50, 50);
+              }
+            }}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerUp}
+            className={`ecg-canvas ${
+              interactiveTool !== 'none'
+                ? 'tool-marking touch-lock'
+                : onSelectLead && layout !== 'single'
+                  ? 'clickable-leads'
+                  : ''
+            } ${calipersEnabled ? 'calipers-active touch-lock' : ''}`}
           />
-        )}
+
+          {pinnedLabels.map((pin, idx) => (
+            <div
+              key={pin.id}
+              className="pinned-anno-pin"
+              style={{ left: `${pin.xPct}%`, top: `${pin.yPct}%` }}
+              aria-hidden="true"
+            >
+              <span className="pin-dot">{idx + 1}</span>
+              <span className="pin-tag">{pin.text}</span>
+            </div>
+          ))}
+
+          {livePointer && (
+            <div
+              className="live-pointer-dot"
+              style={{ left: `${livePointer.xPct}%`, top: `${livePointer.yPct}%` }}
+              aria-hidden="true"
+            />
+          )}
+        </div>
       </div>
     </div>
   );
