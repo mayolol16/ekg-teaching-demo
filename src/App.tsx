@@ -6,14 +6,16 @@ import { AbnormalitiesAtlasModule } from './modules/AbnormalitiesAtlasModule';
 import { AbnormalityChallengeModule } from './modules/AbnormalityChallengeModule';
 import { FundamentalsDrillModule } from './modules/FundamentalsDrillModule';
 import { LeadIntroModule } from './modules/LeadIntroModule';
+import { SpeedBlitzModule } from './modules/SpeedBlitzModule';
 
-type StageId = 'intro' | 'fundamentals' | 'atlas' | 'challenge';
+type StageId = 'intro' | 'fundamentals' | 'atlas' | 'challenge' | 'blitz';
 
 const STAGES: Array<{ id: StageId; step: string; title: string; subtitle: string }> = [
-  { id: 'intro', step: '01', title: 'Orientation & Quiz', subtitle: 'Leads, Vectors & Heart Model' },
+  { id: 'intro', step: '01', title: 'Guided Orientation', subtitle: '5-step walkthrough & quiz' },
   { id: 'fundamentals', step: '02', title: 'Endless Fundamentals', subtitle: 'Rate, Rhythm, PR, QRS & Axis' },
   { id: 'atlas', step: '03', title: 'Abnormalities Atlas', subtitle: 'Pathology & Heart Models' },
   { id: 'challenge', step: '04', title: 'Spaced-Repetition MCQ', subtitle: 'Mastery Quiz & Review Queue' },
+  { id: 'blitz', step: '05', title: 'Speed Blitz', subtitle: 'For-fun leaderboard' },
 ];
 
 export const App: React.FC = () => {
@@ -158,6 +160,9 @@ export const App: React.FC = () => {
         )}
         {stage === 'challenge' && (
           <AbnormalityChallengeModule theme={ecgTheme} onSelectLead={handleSelectLead} />
+        )}
+        {stage === 'blitz' && (
+          <SpeedBlitzModule theme={ecgTheme} onSelectLead={handleSelectLead} />
         )}
       </main>
 

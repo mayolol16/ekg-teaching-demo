@@ -59,7 +59,8 @@ export const EcgPaperCanvas: React.FC<EcgPaperCanvasProps> = ({
   // Caliper positions in mm from left edge of trace area
   const [caliperAMm, setCaliperAMm] = useState(42);
   const [caliperBMm, setCaliperBMm] = useState(63);
-  const draggingRef = useRef<'A' | 'B' | null>(null);
+  const draggingRef = useRef<'A' | 'B' | 'BAND' | null>(null);
+  const bandDragRef = useRef<{ startPointerMm: number; startAMm: number; startBMm: number } | null>(null);
 
   const dims = useMemo(() => {
     if (layout === 'single') {
@@ -669,8 +670,20 @@ export const EcgPaperCanvas: React.FC<EcgPaperCanvasProps> = ({
       const dataMm = xMm - dims.calMm;
       const distA = Math.abs(dataMm - caliperAMm);
       const distB = Math.abs(dataMm - caliperBMm);
+      const minC = Math.min(caliperAMm, caliperBMm);
+      const maxC = Math.max(caliperAMm, caliperBMm);
       if (Math.min(distA, distB) < 6) {
         draggingRef.current = distA <= distB ? 'A' : 'B';
+        canvas.setPointerCapture(e.pointerId);
+        return;
+      }
+      if (dataMm > minC && dataMm < maxC) {
+        draggingRef.current = 'BAND';
+        bandDragRef.current = {
+          startPointerMm: dataMm,
+          startAMm: caliperAMm,
+          startBMm: caliperBMm,
+        };
         canvas.setPointerCapture(e.pointerId);
         return;
       }
@@ -689,33 +702,50 @@ export const EcgPaperCanvas: React.FC<EcgPaperCanvasProps> = ({
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!draggingRef.current) return;
     const mm = getMmFromClientX(e.clientX);
-    if (draggingRef.current === 'A') setCaliperAMm(mm);
-    else setCaliperBMm(mm);
+    if (draggingRef.current === 'A') {
+      setCaliperAMm(mm);
+    } else if (draggingRef.current === 'B') {
+      setCaliperBMm(mm);
+    } else if (draggingRef.current === 'BAND' && bandDragRef.current) {
+      const { startPointerMm, startAMm, startBMm } = bandDragRef.current;
+      const minStart = Math.min(startAMm, startBMm);
+      const maxStart = Math.max(startAMm, startBMm);
+      const rawDelta = mm - startPointerMm;
+      const clampedDelta = Math.max(-minStart, Math.min(dims.dataMm - maxStart, rawDelta));
+      setCaliperAMm(startAMm + clampedDelta);
+      setCaliperBMm(startBMm + clampedDelta);
+    }
   };
 
   const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (draggingRef.current) {
       draggingRef.current = null;
+      bandDragRef.current = null;
       canvasRef.current?.releasePointerCapture(e.pointerId);
     }
   };
 
-  const deltaMm = Math.abs(caliperBMm - caliperAMm);
-  const deltaMs = Math.round(deltaMm * 40);
-  const smallBoxes = deltaMm;
-  const largeBoxes = deltaMm / 5;
-  const impliedBpm = deltaMs > 120 ? Math.round(60000 / deltaMs) : null;
+  const resetCalipers = () => {
+    if (layout === 'single') {
+      setCaliperAMm(22);
+      setCaliperBMm(42);
+    } else {
+      setCaliperAMm(45);
+      setCaliperBMm(66);
+    }
+  };
 
   return (
     <div ref={containerRef} className={`ecg-canvas-wrapper ${className}`}>
       {calipersEnabled && (
-        <div className="caliper-readout" role="status" aria-live="polite">
-          <span className="caliper-badge">Caliper Δ</span>
-          <strong>{deltaMs} ms</strong>
-          <span>· {smallBoxes.toFixed(1)} small boxes</span>
-          <span>· {largeBoxes.toFixed(2)} large boxes</span>
-          {impliedBpm !== null && <span>· {impliedBpm} bpm</span>}
-          <span className="caliper-hint">(Drag A / B bars)</span>
+        <div className="caliper-readout" role="status">
+          <span className="caliper-badge">📐 Physical Calipers</span>
+          <span>
+            Drag <strong>A</strong> or <strong>B</strong> to set span · Drag shaded band to march out &amp; count boxes on the grid
+          </span>
+          <button type="button" className="caliper-reset-btn" onClick={resetCalipers}>
+            Reset Span
+          </button>
         </div>
       )}
       <canvas
