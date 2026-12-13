@@ -45,7 +45,6 @@ export const AbnormalityChallengeModule: React.FC<AbnormalityChallengeModuleProp
 
   const [seed, setSeed] = useState<number>(() => (Date.now() ^ 0x5a5a5a) & 0x7fffffff);
   const [calipersOn, setCalipersOn] = useState(false);
-  const [hintActive, setHintActive] = useState(false);
 
   // Pick the active case & MCQ options deterministically from seed + snapshot of srsState at case start
   const [caseSnapshot, setCaseSnapshot] = useState<SpacedRepetitionState>(() => loadSrsState());
@@ -80,7 +79,6 @@ export const AbnormalityChallengeModule: React.FC<AbnormalityChallengeModuleProp
     setSeed((s) => (s * 1664525 + 1013904223) >>> 0 || 777777);
     setSelectedChoice(null);
     setSrsFeedback(null);
-    setHintActive(false);
   };
 
   const toggleChapter = (id: AbnormalityChapter) => {
@@ -222,14 +220,6 @@ export const AbnormalityChallengeModule: React.FC<AbnormalityChallengeModuleProp
             </button>
             <button
               type="button"
-              className={`btn btn-sm ${hintActive ? 'btn-primary' : 'btn-outline'}`}
-              disabled={srsFeedback !== null}
-              onClick={() => setHintActive((v) => !v)}
-            >
-              {hintActive ? 'Hint On' : 'Hint: Key Leads'}
-            </button>
-            <button
-              type="button"
               className={`btn btn-sm ${showTracker ? 'btn-primary' : 'btn-outline'}`}
               onClick={() => setShowTracker((v) => !v)}
             >
@@ -290,12 +280,12 @@ export const AbnormalityChallengeModule: React.FC<AbnormalityChallengeModuleProp
           theme={theme}
           calipersEnabled={calipersOn}
           showAnnotations={srsFeedback !== null}
-          highlightedLeads={srsFeedback !== null || hintActive ? trueMeta.keyLeads : []}
+          highlightedLeads={srsFeedback !== null ? trueMeta.keyLeads : []}
           reciprocalLeads={srsFeedback !== null ? trueMeta.reciprocalLeads : []}
           onSelectLead={(lead) => onSelectLead(lead, activeCase.recording)}
         />
         <div className="canvas-hint-bar">
-          <span>Click any of the 12 leads to inspect at 2.5× magnification with a Normal Sinus overlay.</span>
+          <span>Click any of the 12 leads to inspect at 2.5× magnification.</span>
           <span className="mono-id">Case #{srsState.caseIndex + 1} · Seed #{seed}</span>
         </div>
       </section>

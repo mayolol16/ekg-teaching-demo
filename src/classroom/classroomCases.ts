@@ -17,17 +17,40 @@ export interface ClassroomCase {
   talkingPoints: Partial<Record<ConditionId, string>>;
 }
 
+function hashSalt(input: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i++) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0) || 13579;
+}
+
+/**
+ * Deterministically shuffles a case's MCQ options per room + case id so
+ * Instructor and Students see identical randomized A/B/C/D order.
+ */
+export function getShuffledCaseChoices(c: ClassroomCase, salt: string): ConditionId[] {
+  const rng = createPrng(hashSalt(`${salt}:${c.id}`));
+  const arr = [...c.choices];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = rng.int(0, i);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 export const CLASSROOM_CASES: ClassroomCase[] = [
   {
     id: 'case-1',
     shortLabel: 'Case 1',
-    title: '62M Crushing Epigastric/Chest Pain',
+    title: '62M Acute Chest Pain',
     vignette:
-      'A 62-year-old man with hypertension and hyperlipidemia arrives diaphoretic with 45 minutes of heavy substernal pressure radiating to his jaw.',
-    vitals: 'HR 74 · BP 98/64 · SpO2 97% · RR 20',
+      'A 62-year-old man arrives with 45 minutes of heavy substernal chest pressure. Interpret the 12-lead EKG systematically.',
+    vitals: 'BP 98/64 · SpO2 97% · RR 20',
     conditionId: 'stemi_inferior',
     defaultSeed: 4101,
-    choices: ['stemi_inferior', 'pericarditis', 'stemi_anterior', 'nstemi_ischemia'],
+    choices: ['pericarditis', 'stemi_anterior', 'stemi_inferior', 'nstemi_ischemia'],
     demoDistribution: {
       stemi_inferior: 55,
       pericarditis: 20,
@@ -51,13 +74,13 @@ export const CLASSROOM_CASES: ClassroomCase[] = [
   {
     id: 'case-2',
     shortLabel: 'Case 2',
-    title: '74F Palpitations & Irregular Pulse',
+    title: '74F Palpitations & Exertional Dyspnea',
     vignette:
-      'A 74-year-old woman presents with 2 days of fluttering palpitations, fatigue, and mild dyspnea on exertion. Pulse feels irregularly irregular on exam.',
-    vitals: 'HR ~112 · BP 126/78 · SpO2 96% · Temp 36.8°C',
+      'A 74-year-old woman presents with 2 days of fluttering palpitations, fatigue, and mild dyspnea on exertion. Interpret the 12-lead EKG systematically.',
+    vitals: 'BP 126/78 · SpO2 96% · Temp 36.8°C',
     conditionId: 'afib',
     defaultSeed: 5202,
-    choices: ['afib', 'aflutter', 'sinus_tachy', 'av_block_2_mobitz1'],
+    choices: ['aflutter', 'afib', 'av_block_2_mobitz1', 'sinus_tachy'],
     demoDistribution: {
       afib: 60,
       aflutter: 20,
@@ -79,13 +102,13 @@ export const CLASSROOM_CASES: ClassroomCase[] = [
   {
     id: 'case-3',
     shortLabel: 'Case 3',
-    title: '68M Near-Syncope & Extreme Fatigue',
+    title: '68M Near-Syncope & Weakness',
     vignette:
-      'A 68-year-old man is brought in after nearly passing out standing up from a chair. He feels weak and dizzy.',
-    vitals: 'HR 38 · BP 88/54 · SpO2 95% · Temp 36.7°C',
+      'A 68-year-old man is brought in after nearly fainting while standing up from a chair. Interpret the 12-lead EKG systematically.',
+    vitals: 'BP 88/54 · SpO2 95% · Temp 36.7°C',
     conditionId: 'av_block_3',
     defaultSeed: 6303,
-    choices: ['av_block_3', 'sinus_brady', 'av_block_2_mobitz2', 'av_block_1'],
+    choices: ['sinus_brady', 'av_block_2_mobitz2', 'av_block_1', 'av_block_3'],
     demoDistribution: {
       av_block_3: 50,
       sinus_brady: 22,
@@ -107,13 +130,13 @@ export const CLASSROOM_CASES: ClassroomCase[] = [
   {
     id: 'case-4',
     shortLabel: 'Case 4',
-    title: '28M Sharp Pleuritic Chest Pain',
+    title: '28M Acute Central Chest Pain',
     vignette:
-      'A 28-year-old man reports sharp central chest pain 1 week after a viral upper respiratory illness. Pain worsens lying flat and improves leaning forward.',
-    vitals: 'HR 96 · BP 122/76 · SpO2 99% · Temp 37.9°C',
+      'A 28-year-old man presents 1 week after a viral illness with acute central chest pain. Interpret the 12-lead EKG systematically.',
+    vitals: 'BP 122/76 · SpO2 99% · Temp 37.9°C',
     conditionId: 'pericarditis',
     defaultSeed: 7404,
-    choices: ['pericarditis', 'stemi_anterior', 'stemi_inferior', 'lvh'],
+    choices: ['stemi_anterior', 'pericarditis', 'stemi_inferior', 'lvh'],
     demoDistribution: {
       pericarditis: 58,
       stemi_anterior: 24,
@@ -132,13 +155,13 @@ export const CLASSROOM_CASES: ClassroomCase[] = [
   {
     id: 'case-5',
     shortLabel: 'Case 5',
-    title: '59M ESRD Missed Two Dialysis Sessions',
+    title: '59M Generalized Weakness',
     vignette:
-      'A 59-year-old man with end-stage renal disease arrives with generalized muscle weakness after missing his last two hemodialysis sessions.',
-    vitals: 'HR 72 · BP 148/84 · SpO2 97% · Temp 36.6°C',
+      'A 59-year-old man presents with progressive generalized muscle weakness and fatigue. Interpret the 12-lead EKG systematically.',
+    vitals: 'BP 148/84 · SpO2 97% · Temp 36.6°C',
     conditionId: 'hyperkalemia',
     defaultSeed: 8505,
-    choices: ['hyperkalemia', 'stemi_anterior', 'long_qt', 'nstemi_ischemia'],
+    choices: ['stemi_anterior', 'long_qt', 'hyperkalemia', 'nstemi_ischemia'],
     demoDistribution: {
       hyperkalemia: 62,
       stemi_anterior: 22,
@@ -157,13 +180,13 @@ export const CLASSROOM_CASES: ClassroomCase[] = [
   {
     id: 'case-6',
     shortLabel: 'Case 6',
-    title: '64F Exertional Dyspnea & Wide QRS',
+    title: '64F Preoperative Evaluation',
     vignette:
-      'A 64-year-old woman with chronic pulmonary hypertension presents for routine preoperative clearance.',
-    vitals: 'HR 76 · BP 134/82 · SpO2 95% · Temp 36.8°C',
+      'A 64-year-old woman with exertional dyspnea presents for routine preoperative clearance. Interpret the 12-lead EKG systematically.',
+    vitals: 'BP 134/82 · SpO2 95% · Temp 36.8°C',
     conditionId: 'rbbb',
     defaultSeed: 9606,
-    choices: ['rbbb', 'lbbb', 'wpw', 'vtach'],
+    choices: ['lbbb', 'wpw', 'rbbb', 'vtach'],
     demoDistribution: {
       rbbb: 56,
       lbbb: 26,
@@ -191,8 +214,9 @@ export function buildCustomClassroomCase(conditionId: ConditionId, seed: number)
   return {
     id: `custom-${conditionId}-${seed}`,
     shortLabel: 'Custom Case',
-    title: `Live Instructor Case · ${meta.shortName}`,
-    vignette: `Live custom 12-lead trace generated by the instructor for systematic group analysis. Use your 6-step checklist (Rate, Rhythm, Axis, PR, QRS, ST/T/QT).`,
+    title: 'Live Custom Classroom EKG',
+    vignette:
+      'Live 12-lead trace generated by the instructor for systematic group analysis. Evaluate Rate, Rhythm, Axis, PR, QRS, and ST/T/QT.',
     vitals: 'Live Classroom Simulation',
     conditionId,
     defaultSeed: seed,

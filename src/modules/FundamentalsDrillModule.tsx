@@ -52,7 +52,6 @@ export const FundamentalsDrillModule: React.FC<FundamentalsDrillModuleProps> = (
   const [realisticNoise, setRealisticNoise] = useState(false);
   const [calipersOn, setCalipersOn] = useState(true);
   const [showFull12, setShowFull12] = useState(false);
-  const [showCheatSheet, setShowCheatSheet] = useState(false);
 
   // User answers
   const [bpmInput, setBpmInput] = useState('');
@@ -218,24 +217,8 @@ export const FundamentalsDrillModule: React.FC<FundamentalsDrillModuleProps> = (
             >
               {realisticNoise ? '✓ Baseline Wander' : 'Clean Trace'}
             </button>
-            <button
-              type="button"
-              className="btn btn-sm btn-outline"
-              onClick={() => setShowCheatSheet((v) => !v)}
-            >
-              {showCheatSheet ? 'Hide Rules' : 'Reference Cutoffs'}
-            </button>
           </div>
         </div>
-
-        {showCheatSheet && (
-          <div className="cheat-sheet-banner">
-            <div><strong>Rate:</strong> Brady &lt; 60 · Normal 60–100 · Tachy &gt; 100 bpm (300 ÷ large boxes)</div>
-            <div><strong>PR Interval:</strong> Short &lt; 120 ms (&lt;3 sm) · Normal 120–200 ms (3–5 sm) · Prolonged &gt; 200 ms (&gt;1 lg)</div>
-            <div><strong>QRS Width:</strong> Narrow &lt; 120 ms (&lt;3 sm) · Wide ≥ 120 ms (≥3 sm)</div>
-            <div><strong>Axis (I &amp; aVF):</strong> I+ aVF+ = Normal · I+ aVF− (II−) = LAD · I− aVF+ = RAD · I− aVF− = Extreme</div>
-          </div>
-        )}
 
         {/* Live Procedural ECG Canvas */}
         <EcgPaperCanvas
@@ -248,7 +231,7 @@ export const FundamentalsDrillModule: React.FC<FundamentalsDrillModuleProps> = (
           onSelectLead={(lead) => onSelectLead(lead, recording)}
         />
         <div className="canvas-hint-bar">
-          <span>Tip: Click any lead cell to open a 2.5× magnifying loupe. Use Lead II for intervals &amp; Leads I + aVF for Axis.</span>
+          <span>Tip: Click any lead cell to open a 2.5× magnifying loupe.</span>
           <span className="mono-id">Case Seed #{seed}</span>
         </div>
       </section>
@@ -269,7 +252,7 @@ export const FundamentalsDrillModule: React.FC<FundamentalsDrillModuleProps> = (
                   type="number"
                   min={20}
                   max={250}
-                  placeholder="Optional BPM (e.g. 75)"
+                  placeholder="Optional BPM"
                   value={bpmInput}
                   disabled={feedback !== null}
                   onChange={(e) => setBpmInput(e.target.value)}
@@ -281,9 +264,9 @@ export const FundamentalsDrillModule: React.FC<FundamentalsDrillModuleProps> = (
               <div className="choice-row">
                 {(
                   [
-                    ['bradycardia', 'Bradycardia (<60)'],
-                    ['normal', 'Normal (60–100)'],
-                    ['tachycardia', 'Tachycardia (>100)'],
+                    ['bradycardia', 'Bradycardia'],
+                    ['normal', 'Normal'],
+                    ['tachycardia', 'Tachycardia'],
                   ] as const
                 ).map(([val, label]) => (
                   <button
@@ -337,7 +320,7 @@ export const FundamentalsDrillModule: React.FC<FundamentalsDrillModuleProps> = (
                   className={`choice-btn ${rhythmSinus === 'sinus' ? 'selected' : ''}`}
                   onClick={() => setRhythmSinus('sinus')}
                 >
-                  Sinus (Upright P → every QRS)
+                  Sinus
                 </button>
                 <button
                   type="button"
@@ -364,9 +347,9 @@ export const FundamentalsDrillModule: React.FC<FundamentalsDrillModuleProps> = (
               <div className="choice-row">
                 {(
                   [
-                    ['short', 'Short (<120 ms)'],
-                    ['normal', 'Normal (120–200 ms)'],
-                    ['prolonged', 'Prolonged (>200 ms)'],
+                    ['short', 'Short'],
+                    ['normal', 'Normal'],
+                    ['prolonged', 'Prolonged'],
                     ['absent_or_variable', 'Absent / Variable'],
                   ] as const
                 ).map(([val, label]) => (
@@ -397,7 +380,7 @@ export const FundamentalsDrillModule: React.FC<FundamentalsDrillModuleProps> = (
                   className={`choice-btn ${qrsAnswer === 'narrow' ? 'selected' : ''}`}
                   onClick={() => setQrsAnswer('narrow')}
                 >
-                  Narrow (&lt;120 ms / &lt;3 small boxes)
+                  Narrow
                 </button>
                 <button
                   type="button"
@@ -405,7 +388,7 @@ export const FundamentalsDrillModule: React.FC<FundamentalsDrillModuleProps> = (
                   className={`choice-btn ${qrsAnswer === 'wide' ? 'selected' : ''}`}
                   onClick={() => setQrsAnswer('wide')}
                 >
-                  Wide (≥120 ms / ≥3 small boxes)
+                  Wide
                 </button>
               </div>
             </div>
@@ -414,7 +397,7 @@ export const FundamentalsDrillModule: React.FC<FundamentalsDrillModuleProps> = (
           {askAxis && (
             <div className={`question-box ${feedback ? (feedback.axisOk ? 'is-correct' : 'is-wrong') : ''}`}>
               <div className="q-head">
-                <h4>5. Cardiac Axis (Check Leads I &amp; aVF)</h4>
+                <h4>5. Cardiac Axis</h4>
                 {feedback && (
                   <span className="q-badge">
                     {feedback.axisOk ? '✓ Correct' : `✗ ${t.axisCategory.toUpperCase()} (${t.axisDeg}°)`}
@@ -424,7 +407,7 @@ export const FundamentalsDrillModule: React.FC<FundamentalsDrillModuleProps> = (
               <div className="choice-row">
                 {(
                   [
-                    ['normal', 'Normal (-30° to +90°)'],
+                    ['normal', 'Normal Axis'],
                     ['lad', 'Left Axis Deviation (LAD)'],
                     ['rad', 'Right Axis Deviation (RAD)'],
                     ['extreme', 'Extreme Axis'],

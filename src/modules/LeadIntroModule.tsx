@@ -5,8 +5,23 @@ import { HeartTerritoryDiagram } from '../components/HeartTerritoryDiagram';
 import { HexaxialCompass } from '../components/HexaxialCompass';
 import { LeadVectorLab } from '../components/LeadVectorLab';
 import { INDIVIDUAL_LEAD_GUIDE, LEAD_TERRITORIES } from '../ecg/catalog';
+import { createPrng } from '../ecg/prng';
 import { synthesizeEcg } from '../ecg/synthesizer';
 import { LeadName } from '../ecg/types';
+
+function shuffleItemChoices<T extends { choices: string[]; correctIndex: number }>(item: T, seed: number): T {
+  const rng = createPrng(seed);
+  const indexed = item.choices.map((text, i) => ({ text, isCorrect: i === item.correctIndex }));
+  for (let i = indexed.length - 1; i > 0; i--) {
+    const j = rng.int(0, i);
+    [indexed[i], indexed[j]] = [indexed[j], indexed[i]];
+  }
+  return {
+    ...item,
+    choices: indexed.map((x) => x.text),
+    correctIndex: indexed.findIndex((x) => x.isCorrect),
+  };
+}
 
 interface LeadIntroModuleProps {
   theme: 'paper' | 'monitor';
@@ -165,7 +180,7 @@ const ORIENTATION_QUIZ_BANK: OrientationQuestion[] = [
     prompt: 'When conduction pauses briefly inside the highlighted AV Node (allowing ventricles to fill), which EKG interval is being traced?',
     choices: [
       'QT Interval',
-      'PR Interval (normal 120–200 ms)',
+      'PR Interval',
       'QRS Complex',
       'ST Segment',
     ],
@@ -330,11 +345,26 @@ export const LeadIntroModule: React.FC<LeadIntroModuleProps> = ({
   const [showWaveTable, setShowWaveTable] = useState(false);
 
   // Step 5: Readiness Quiz state
+  const [quizSessionSeed] = useState<number>(() => (Date.now() ^ 0x314159) & 0x7fffffff);
   const [quizIndex, setQuizIndex] = useState(0);
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [quizCorrectCount, setQuizCorrectCount] = useState(0);
   const [quizTotalCount, setQuizTotalCount] = useState(0);
   const [quizStreak, setQuizStreak] = useState(0);
+
+  const shuffledQuickChecks = useMemo(() => {
+    const out: Record<number, QuickCheckConfig> = {};
+    for (const [k, v] of Object.entries(STEP_QUICK_CHECKS)) {
+      const idx = Number(k);
+      out[idx] = shuffleItemChoices(v, quizSessionSeed + idx * 101);
+    }
+    return out;
+  }, [quizSessionSeed]);
+
+  const shuffledQuizBank = useMemo(
+    () => ORIENTATION_QUIZ_BANK.map((q, idx) => shuffleItemChoices(q, quizSessionSeed + 1000 + idx * 97)),
+    [quizSessionSeed]
+  );
 
   useEffect(() => {
     if (!isPlayingCycle || lessonStep !== 0) return;
@@ -405,7 +435,7 @@ export const LeadIntroModule: React.FC<LeadIntroModuleProps> = ({
     }
   };
 
-  const currentQ = ORIENTATION_QUIZ_BANK[quizIndex % ORIENTATION_QUIZ_BANK.length];
+  const currentQ = shuffledQuizBank[quizIndex % shuffledQuizBank.length];
 
   const handleSelectQuizChoice = (idx: number) => {
     if (selectedChoice !== null) return;
@@ -429,7 +459,7 @@ export const LeadIntroModule: React.FC<LeadIntroModuleProps> = ({
   };
 
   const renderQuickCheck = (stepIdx: number) => {
-    const qc = STEP_QUICK_CHECKS[stepIdx];
+    const qc = shuffledQuickChecks[stepIdx];
     if (!qc) return null;
     const picked = quickCheckAnswers[stepIdx];
     const isAnswered = picked !== undefined;

@@ -8,6 +8,7 @@ import {
   buildCustomClassroomCase,
   CLASSROOM_CASES,
   ClassroomCase,
+  getShuffledCaseChoices,
 } from '../classroom/classroomCases';
 import { roomSession, RoomSnapshot } from '../classroom/roomSession';
 import { CONDITION_CATALOG, LEAD_TERRITORIES } from '../ecg/catalog';
@@ -78,6 +79,11 @@ export const StudentClassroomView: React.FC<StudentClassroomViewProps> = ({
     return CLASSROOM_CASES.find((c) => c.id === rs.caseId) ?? CLASSROOM_CASES[0];
   }, [followingInstructor, freeCaseId, rs.customConditionId, rs.caseId, rs.caseSeed]);
 
+  const shuffledChoices = useMemo(
+    () => getShuffledCaseChoices(activeCase, snap.roomCode || activeCase.id),
+    [activeCase, snap.roomCode]
+  );
+
   const caseRecording = useMemo(
     () =>
       synthesizeEcg(
@@ -108,7 +114,7 @@ export const StudentClassroomView: React.FC<StudentClassroomViewProps> = ({
     []
   );
 
-  const voteSummary = roomSession.getVoteSummary(activeCase.id, activeCase.choices);
+  const voteSummary = roomSession.getVoteSummary(activeCase.id, shuffledChoices);
 
   // Sync vote inputs when switching cases
   useEffect(() => {
@@ -422,7 +428,7 @@ export const StudentClassroomView: React.FC<StudentClassroomViewProps> = ({
               ) : (
                 <form onSubmit={handleVoteSubmit} className="module-stack" style={{ marginTop: 10 }}>
                   <div className="mcq-list">
-                    {activeCase.choices.map((choiceId, idx) => (
+                    {shuffledChoices.map((choiceId, idx) => (
                       <button
                         key={choiceId}
                         type="button"
@@ -454,7 +460,7 @@ export const StudentClassroomView: React.FC<StudentClassroomViewProps> = ({
                         setReasoningInput(e.target.value);
                         setVoteSavedToast(false);
                       }}
-                      placeholder="e.g. Convex ST elevation in II, III, aVF with reciprocal STD in aVL"
+                      placeholder="Explain which rhythm, interval, or lead findings support your answer…"
                       className="text-input full-width-input"
                     />
                   </div>

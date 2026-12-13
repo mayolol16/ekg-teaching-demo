@@ -10,6 +10,7 @@ import {
   buildCustomClassroomCase,
   CLASSROOM_CASES,
   ClassroomCase,
+  getShuffledCaseChoices,
 } from '../classroom/classroomCases';
 import {
   generateRoomCode,
@@ -108,6 +109,11 @@ export const InstructorConsoleView: React.FC<InstructorConsoleViewProps> = ({
     }
     return CLASSROOM_CASES.find((c) => c.id === rs.caseId) ?? CLASSROOM_CASES[0];
   }, [rs.customConditionId, rs.caseId, rs.caseSeed]);
+
+  const shuffledChoices = useMemo(
+    () => getShuffledCaseChoices(activeCase, snap.roomCode || activeCase.id),
+    [activeCase, snap.roomCode]
+  );
 
   const caseRecording = useMemo(
     () => synthesizeEcg(buildParamsForCondition(activeCase.conditionId, rs.caseSeed || activeCase.defaultSeed, 0.06)),
@@ -209,7 +215,7 @@ export const InstructorConsoleView: React.FC<InstructorConsoleViewProps> = ({
 
   const code = snap.roomCode || '…';
   const joinUrl = `${window.location.origin}${window.location.pathname}#/join/${encodeURIComponent(code)}`;
-  const voteSummary = roomSession.getVoteSummary(activeCase.id, activeCase.choices);
+  const voteSummary = roomSession.getVoteSummary(activeCase.id, shuffledChoices);
   const trueMeta = CONDITION_CATALOG[activeCase.conditionId];
   const t = caseRecording.truth;
 
@@ -715,7 +721,7 @@ export const InstructorConsoleView: React.FC<InstructorConsoleViewProps> = ({
                       Class Responses ({voteSummary.total} vote{voteSummary.total === 1 ? '' : 's'})
                     </span>
                   </div>
-                  {activeCase.choices.map((choiceId, idx) => {
+                  {shuffledChoices.map((choiceId, idx) => {
                     const count = voteSummary.counts[choiceId] || 0;
                     const pct =
                       voteSummary.total > 0 ? Math.round((count / voteSummary.total) * 100) : 0;

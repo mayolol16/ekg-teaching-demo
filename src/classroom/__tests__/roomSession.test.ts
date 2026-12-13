@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { CONDITION_CATALOG } from '../../ecg/catalog';
+import { buildCustomClassroomCase, CLASSROOM_CASES, getShuffledCaseChoices } from '../classroomCases';
 import { buildAnalyticsCsv, generateRoomCode, RoomSession } from '../roomSession';
 
 describe('Classroom RoomSession & Sync Engine', () => {
@@ -52,5 +54,20 @@ describe('Classroom RoomSession & Sync Engine', () => {
     expect(summary.total).toBeGreaterThanOrEqual(10);
     expect(summary.counts.afib).toBeGreaterThan(summary.counts.aflutter);
     session.disconnect();
+  });
+
+  it('shuffles classroom choices cleanly per room salt without leaking custom diagnosis titles', () => {
+    const orders = new Set<string>();
+    for (const room of ['EKG001', 'EKG002', 'EKG003', 'EKG004']) {
+      const shuffled = getShuffledCaseChoices(CLASSROOM_CASES[0], room);
+      expect(shuffled.length).toBe(CLASSROOM_CASES[0].choices.length);
+      expect(new Set(shuffled)).toEqual(new Set(CLASSROOM_CASES[0].choices));
+      orders.add(shuffled.join(','));
+    }
+    expect(orders.size).toBeGreaterThanOrEqual(2);
+
+    const custom = buildCustomClassroomCase('stemi_inferior', 456);
+    expect(custom.title).not.toContain(CONDITION_CATALOG.stemi_inferior.shortName);
+    expect(custom.title).not.toContain(CONDITION_CATALOG.stemi_inferior.name);
   });
 });
